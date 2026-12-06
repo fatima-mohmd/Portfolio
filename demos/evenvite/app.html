@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evenvite App</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+body{padding:40px 16px}
+.event-card a{display:block}
+.invitation-flip-container{width:min(500px,100%);height:640px}
+.send-successfully-message{text-align:center}
+.send-successfully-message .big{font-size:64px;line-height:1}
+.owner-note{margin-top:8px;font-size:.95rem}
+button{cursor:pointer}
+@media(max-width:640px){
+body{padding:24px 12px 40px;align-items:stretch}
+nav{width:auto;margin:0 -12px 16px;top:-24px;padding:10px 8px;justify-content:center;gap:4px}
+nav br{display:none}
+nav a{margin:0;padding:6px 10px;font-size:14px}
+.container,.home-container,.invitation-page,.show-invitation-form,.event-details-container,.event-details-box,.signin-form-container,.home-landing-container,.send-successfully-message{width:100% !important;max-width:100% !important;margin-left:0;margin-right:0;box-sizing:border-box}
+.container{padding:20px 16px}
+.home-cards{flex-direction:column;flex-wrap:wrap}
+.home-card{width:auto !important;max-width:none;flex:0 0 auto !important;min-height:0 !important;height:auto !important}
+.event-details-box{padding:24px 18px !important;width:100% !important}
+.event-details-actions{flex-wrap:wrap;gap:8px}
+.event-details-title,.home-title,.container h1{font-size:1.6rem}
+.invitation-flip-container{height:600px}
+.invitation-card-back{padding:24px 16px}
+.invitation-select,.invitation-textarea{width:100%;max-width:100%}
+.home-landing-image img{max-width:70%;height:auto}
+}
+@media(max-height:460px){nav{padding:4px 6px !important;top:-24px}nav a{padding:3px 7px !important;font-size:12px !important}nav img{width:60px;height:19px}body{padding-top:24px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+const ROLE=window.name||'organizer';
+const ME=ROLE==='guest'?'Zahra':'Fatema';
+const seed=()=>({
+ events:[
+  {id:'e1',title:'Coding Night at the Library',status:'Upcoming',date:'2025-12-12',time:'18:00',address:'Isa Town Library',isPublic:true,limit:30,by:'Fatema',description:'An evening of pair programming and snacks. Bring your laptop.',booked:[]},
+  {id:'e2',title:'Graduation Celebration',status:'Upcoming',date:'2025-12-20',time:'19:30',address:'Manama',isPublic:true,limit:80,by:'Zahra',description:'',booked:['Fatema']},
+  {id:'e3',title:'Book Club: November',status:'Completed',date:'2025-11-02',time:'17:00',address:'Seef',isPublic:true,limit:15,by:'Rabab',description:'Monthly book discussion.',booked:[]},
+  {id:'e4',title:'Family Dinner',status:'Draft',date:'2025-12-26',time:'20:00',address:'Riffa',isPublic:false,limit:0,by:'Fatema',description:'A private dinner for close family and friends.',booked:[]},
+  {id:'e5',title:'Surprise Birthday',status:'Upcoming',date:'2026-01-05',time:'16:00',address:'Muharraq',isPublic:false,limit:0,by:'Fatema',description:'Keep it a secret!',booked:[]},
+  {id:'e6',title:'Study Group',status:'Draft',date:'2025-12-15',time:'10:00',address:'University of Bahrain',isPublic:false,limit:0,by:'Zahra',description:'Revision before finals.',booked:[]}
+ ],
+ invitations:[{id:'i1',eventId:'e5',status:'Sent',guests:['Zahra'],responses:{}}],
+ n:2
+});
+let S=seed();
+const app=document.getElementById('app');
+let signedIn=true;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ev=id=>S.events.find(e=>e.id===id);
+const commit=()=>{render();if(window.parent!==window)window.parent.postMessage({type:'demo-state',state:S},'*');};
+window.addEventListener('message',e=>{if(e.data&&e.data.type==='demo-state'){S=e.data.state;render();}if(e.data&&e.data.type==='demo-reset'){S=seed();location.hash='';render();}});
+
+const nav=()=>signedIn?`<nav><a href="#home"><img src="w-logo.png" width="80" height="25" alt="Evenvite"></a><br><a href="#events">Go to the events</a><a href="#invitations">Invitations</a><a href="#home">My Profile</a><a href="#" data-out>Sign Out</a></nav>`:`<nav><a href="#signin">Sign up</a><a href="#signin">Sign in</a></nav>`;
+
+const V={
+landing:()=>`<main class="home-landing-container"><section class="home-landing-content"><div class="home-landing-image"><img src="logo.png" alt="Welcome Illustration"></div><h1 class="home-landing-title">Welcome to Evenvite</h1><p class="home-landing-description">Your journey begins here! A platform designed to facilitate event organization and guest invitations.</p></section></main>`,
+signin:()=>`<form class="signin-form-container" id="signin"><h1 class="signin-page-title">Sign in</h1><label class="signin-form-label" for="username">Username</label><input class="signin-form-input" type="text" id="username" value="${ME}"><br><label class="signin-form-label" for="password">Password</label><input class="signin-form-input" type="password" id="password" value="demo1234"><br><button class="signin-form-button" type="submit">Sign In</button></form>`,
+home:()=>`<div class="home-container"><header class="home-header"><h1 class="home-title">Welcome back, ${ME} 👋</h1><p class="home-subtitle">We're happy to have you back! This platform helps you manage events and view your invitations.</p></header><div class="home-cards"><a class="home-card" href="#events"><h3>🎉 Events</h3><p>You can create, view, and manage your personal and shared events.</p></a><a class="home-card" href="#invitations"><h3>📨 Invitations</h3><p>Receive and manage event invitations. Accept or decline with just a click.</p></a><div class="home-card"><h3>👤 Your Profile</h3><p>Update your personal information, password, and profile picture anytime.</p></div></div></div>`,
+events:()=>{
+ const pub=S.events.filter(e=>e.isPublic&&((e.status!=='Completed'&&e.status!=='Draft')||e.by===ME||e.status==='Completed'));
+ return `<div class="container"><header><h1>Events Overview</h1></header><section class="public-events"><h2>Public Events</h2>${pub.map(e=>e.status==='Completed'&&e.by!==ME?`<div class="event-card completed"><h3>${esc(e.title)}</h3><p>${e.status} | ${e.date} at ${e.time}</p><p class="creator">Created by ${esc(e.by)}</p></div>`:`<div class="event-card"><a href="#event-${e.id}"><h3>${esc(e.title)}</h3><p>${e.status} | ${e.date} at ${e.time}</p><p class="creator">Created by ${esc(e.by)}</p></a></div>`).join('')}</section><section class="my-events"><h2>My Events</h2>${S.events.filter(e=>!e.isPublic&&e.by===ME).map(e=>`<div class="event-card my-event"><a href="#event-${e.id}"><h3>${esc(e.title)}</h3><p>${e.status} | ${e.date} at ${e.time}</p></a></div>`).join('')}</section></div>`},
+event:id=>{const e=ev(id);if(!e)return V.events();const mine=e.by===ME,b=e.booked.includes(ME),left=e.limit-e.booked.length;
+ return `<div class="event-details-container"><div class="event-details-box"><header class="event-details-header"><h1 class="event-details-title">${esc(e.title)}</h1></header><div class="event-details-content">${e.description?`<p><span class="event-details-label">Description:</span> ${esc(e.description)}</p>`:''}<p><span class="event-details-label">Time:</span> ${e.time}</p><p><span class="event-details-label">Date:</span> ${e.date}</p><p><span class="event-details-label">Address:</span> ${esc(e.address)}</p><p><span class="event-details-label">Is public?</span> ${e.isPublic?'Yes':'No'}</p>${e.isPublic?`<p><span class="event-details-label">Guests limit:</span> ${left} seats left of ${e.limit}</p>${mine?`<p class="owner-note"><span class="event-details-label">Booked by:</span> ${e.booked.length?esc(e.booked.join(', ')):'No bookings yet'}</p>`:''}`:''}</div><div class="event-details-actions">${mine?`<a class="event-btn event-edit-btn" href="#event-${e.id}">Edit</a><button type="button" class="event-btn event-delete-btn" data-del="${e.id}">Delete event</button>${e.status==='Draft'&&!e.isPublic?`<button type="button" class="event-btn event-invite-btn" data-inv="${e.id}">Create invitation</button>`:''}`:(e.status==='Completed'?'':b?`<button type="button" class="event-btn event-cancel-btn" data-book="${e.id}">Cancel booking</button>`:`<button type="button" class="event-btn event-book-btn" data-book="${e.id}">Book a seat</button>`)}<a class="event-btn event-back-btn" href="#events">Back</a></div></div></div>`},
+invitations:()=>{
+ const rows=S.invitations.map(i=>{const e=ev(i.eventId);if(!e)return '';
+  if(e.by===ME){const m=i.status==='Draft'?['invitation-link invitation-draft','🖋 Draft']:['invitation-link invitation-sent','✉ Sent'];return `<ul class="invitation-list"><li class="invitation-item"><a href="#inv-${i.id}" class="${m[0]}">${m[1]} | ${esc(e.title)} Invitation</a></li></ul>`;}
+  if(i.status==='Sent'&&i.guests.includes(ME)){const r=i.responses[ME];return `<ul class="invitation-list"><li class="invitation-item"><a href="#guest-${i.id}" class="invitation-link invitation-guest">${r?'✔ '+r.status:'✦ new'} | ${esc(e.title)} Invitation</a></li></ul>`;}
+  return '';}).join('');
+ return `<div class="invitation-page"><div class="invitation-header"><h1>All Invitations</h1></div>${rows||'<p style="text-align:center">No invitations yet.</p>'}</div>`},
+inv:id=>{const i=S.invitations.find(x=>x.id===id);const e=i&&ev(i.eventId);if(!e)return V.invitations();
+ return `<div class="show-invitation-form"><h2 class="show-invitation-title">${esc(e.title)}</h2><p class="show-invitation-description"><strong>Description: </strong>${esc(e.description)}</p><p class="show-invitation-date"><strong>Date: </strong>${e.date}</p><p class="show-invitation-time"><strong>Time: </strong>${e.time}</p><p class="show-invitation-address"><strong>Address: </strong>${esc(e.address)}</p><h4 class="show-guests-subtitle">All Guests</h4>${i.guests.map(g=>{const r=i.responses[g];return `<ul class="my-events my-event event-card"><li class="guest-item"><span class="guest-name">${esc(g.toUpperCase())}</span></li></ul>${r?`<ul class="guest-response-list"><p class="response-title">Response:</p><li class="response-status">Invitation Status: ${esc(r.status)}</li><li class="response-comment">Comment: ${esc(r.comment)}</li></ul>`:i.status==='Sent'?'<p>Waiting for a response…</p>':''}`}).join('')}</div><div class="send-delete-button">${i.status==='Draft'?`<button type="button" class="send-invitation-button" data-send="${i.id}">Send Invitation</button>`:''}<br><button type="button" class="delete-invitation-button" data-delinv="${i.id}">Delete Invitation</button></div>`},
+sent:()=>`<div class="send-successfully-message"><div class="big">✉️</div><h1 class="successful-message">The invitation has been successfully sent to all guests.</h1><p><a href="#invitations">Back to invitations</a></p></div>`,
+guest:id=>{const i=S.invitations.find(x=>x.id===id);const e=i&&ev(i.eventId);if(!e)return V.invitations();const r=i.responses[ME];
+ return `<div class="invitation-flip-container"><div class="invitation-card"><div class="invitation-card-front"></div><div class="invitation-card-back"><form id="respond" data-id="${i.id}" class="invitation-response-form"><h1 class="invitation-title">${esc(e.title)}</h1><div class="card-back-info"><p class="invitation-description">${esc(e.description)}</p><p class="invitation-date">${e.date}</p><p class="invitation-time">${e.time}</p><p class="invitation-address">${esc(e.address)}</p></div>${r?`<p class="invitation-label">Your response: ${esc(r.status)}</p>`:`<label for="invitationStatus" class="invitation-label">Will you attend?</label><select id="invitationStatus" class="invitation-select" required><option value="Accepted">Accepted</option><option value="Declined">Declined</option></select><label for="comment" class="invitation-label">Comment</label><textarea id="comment" rows="3" cols="25" class="invitation-textarea" required>I'll be there!</textarea><button type="submit" class="invitation-submit-button">Send Response</button><p class="invitation-note">*Please note: You can't change your response.</p>`}</form></div></div></div>`}
+};
+let last='';
+const render=()=>{
+ const h=location.hash.slice(1);let v;
+ document.body.className='';
+ if(!signedIn)v=h==='signin'?V.signin():V.landing();
+ else if(h.startsWith('event-'))v=V.event(h.slice(6));
+ else if(h.startsWith('inv-'))v=V.inv(h.slice(4));
+ else if(h.startsWith('guest-')){v=V.guest(h.slice(6));document.body.className='guest-invitation-body';}
+ else v=(V[h]||V.home)();
+ app.innerHTML=nav()+v;
+ if(h!==last){window.scrollTo(0,0);last=h;}
+};
+app.addEventListener('submit',e=>{e.preventDefault();
+ if(e.target.id==='signin'){signedIn=true;location.hash='home';render();return;}
+ if(e.target.id==='respond'){const i=S.invitations.find(x=>x.id===e.target.dataset.id);if(i){i.responses[ME]={status:document.getElementById('invitationStatus').value,comment:document.getElementById('comment').value};commit();}}
+});
+app.addEventListener('click',e=>{
+ const t=e.target.closest('[data-out],[data-book],[data-del],[data-inv],[data-send],[data-delinv]');if(!t)return;e.preventDefault();const d=t.dataset;
+ if(d.out!==undefined){signedIn=false;location.hash='';render();return;}
+ if(d.book){const x=ev(d.book);const k=x.booked.indexOf(ME);k>-1?x.booked.splice(k,1):x.booked.push(ME);commit();}
+ if(d.del){S.events=S.events.filter(x=>x.id!==d.del);S.invitations=S.invitations.filter(i=>i.eventId!==d.del);location.hash='events';commit();}
+ if(d.inv){let i=S.invitations.find(x=>x.eventId===d.inv);if(!i){i={id:'i'+S.n++,eventId:d.inv,status:'Draft',guests:[ME==='Fatema'?'Zahra':'Fatema'],responses:{}};S.invitations.unshift(i);}location.hash='inv-'+i.id;commit();}
+ if(d.send){const i=S.invitations.find(x=>x.id===d.send);i.status='Sent';const x=ev(i.eventId);if(x)x.status='Upcoming';location.hash='sent';commit();}
+ if(d.delinv){S.invitations=S.invitations.filter(x=>x.id!==d.delinv);location.hash='invitations';commit();}
+});
+window.addEventListener('hashchange',render);
+render();
+}
+</script>
+</body>
+</html>

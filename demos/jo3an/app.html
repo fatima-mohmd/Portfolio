@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jo3aan</title>
+<link href="https://fonts.googleapis.com/css2?family=Cal+Sans&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+*{font-family:"Cal Sans",sans-serif !important}
+.brand-logo{font-size:1.9rem;font-weight:700;color:#fff;letter-spacing:-.5px;text-decoration:none;display:flex;align-items:center;padding:.25rem 0;background:none !important;border-radius:0}
+.logo{list-style:none}
+/* restaurants index */
+.restaurants-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.5rem;max-width:1100px;margin:0 auto}
+.restaurant-card{display:block;background:var(--white);border-radius:1rem;overflow:hidden;text-decoration:none;color:var(--text-main);border:1px solid var(--border-soft);box-shadow:0 4px 16px rgba(15,23,42,.1);transition:.2s ease}
+.restaurant-card:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(15,23,42,.18)}
+.restaurant-img{width:100%;height:150px;object-fit:cover;border-bottom:1px solid var(--border-soft);display:block}
+.restaurant-info{padding:1rem 1.2rem}
+.restaurant-name{margin:0;font-size:1.3rem;font-weight:700;color:var(--primary)}
+.restaurant-city{margin:.25rem 0 .8rem;color:var(--text-muted);font-size:.95rem}
+.restaurant-desc{font-size:.95rem;margin-bottom:.8rem}
+.restaurant-categories h4{margin:0 0 .3rem;font-size:.95rem}
+.restaurant-categories ul{padding-left:1rem;margin:0 0 .8rem}
+.restaurant-categories li{font-size:.9rem;color:var(--text-muted)}
+.status{font-size:.9rem;font-weight:600;padding:.4rem .7rem;border-radius:.5rem;width:fit-content}
+.status.open{background:#d1fae5;color:#065f46;border:1px solid #34d399}
+/* details */
+.restaurant-page{max-width:1100px;margin:1rem auto;display:flex;flex-direction:column;gap:2rem}
+.restaurant-head{background:var(--white);padding:1.5rem;border-radius:1rem;box-shadow:0 6px 20px rgba(15,23,42,.12);border:1px solid var(--border-soft);display:flex;flex-wrap:wrap;gap:1.5rem;align-items:flex-start}
+.restaurant-head img{width:220px;max-width:100%;height:160px;object-fit:cover;border-radius:.8rem}
+.restaurant-head h1{margin:0;font-size:1.7rem;color:var(--primary)}
+.restaurant-head h2{margin-top:.3rem;font-size:1.1rem;color:var(--text-muted)}
+.category-pill{display:inline-block;padding:.35rem .75rem;margin:.25rem;background:var(--primary-soft);border-radius:999px;font-size:.85rem;font-weight:600;color:var(--primary-dark)}
+.btn-solid{display:inline-block;padding:.55rem 1rem;border-radius:999px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:var(--white);font-weight:600;font-size:.9rem;text-decoration:none;border:0;cursor:pointer;margin-right:.4rem}
+.items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.5rem}
+.item-card{background:var(--white);padding:1rem;border-radius:1rem;border:1px solid var(--border-soft);box-shadow:0 6px 16px rgba(15,23,42,.1)}
+.item-card img{width:100%;height:140px;object-fit:cover;border-radius:.7rem;margin-bottom:.7rem;display:block}
+.item-card h3{margin:0;color:var(--primary);font-weight:700}
+.item-card p{margin:.25rem 0;color:var(--text-muted);font-size:.9rem}
+.item-card label{display:block;font-size:.85rem;margin-top:.4rem}
+.item-card input{width:100%;padding:.4rem .6rem;border-radius:.5rem;border:1px solid var(--border-soft);font-size:16px}
+.add-cart-btn{width:100%;margin-top:.5rem;padding:.55rem;border-radius:999px;background:var(--accent);color:#1f2937;font-weight:600;border:none;cursor:pointer}
+.add-item-card{background:var(--white);padding:1.5rem;border-radius:1rem;box-shadow:0 6px 16px rgba(15,23,42,.1);border:1px solid var(--border-soft)}
+.add-item-card h2{margin-top:0;color:var(--primary)}
+.add-item-card label{display:block;margin:.5rem 0 .2rem}
+.add-item-card input{width:100%;padding:.5rem .7rem;border-radius:.5rem;border:1px solid var(--border-soft);font-size:16px}
+/* cart */
+.cart-page{max-width:800px;margin:1rem auto;padding:1rem}
+.cart-page h2{text-align:center;color:var(--primary);font-size:1.8rem;margin-bottom:1.5rem}
+.cart-item{display:flex;gap:1rem;padding:1rem;margin-bottom:1rem;background:var(--primary-soft);border-radius:1rem;border:1px solid var(--border-soft);align-items:center}
+.item-img{width:100px;height:100px;object-fit:cover;border-radius:.8rem}
+.item-details h4{margin:0 0 .3rem;color:var(--primary-dark)}
+.item-details p{margin:.2rem 0;font-size:.95rem}
+.quantity-controls{display:flex;align-items:center;gap:.5rem;margin-top:.5rem}
+.qty-btn{background:var(--primary);color:var(--white);padding:.3rem .7rem;border-radius:999px;text-decoration:none;font-weight:600;border:0;cursor:pointer}
+.cart-summary{text-align:right;margin-top:1rem;font-weight:600}
+.cart-actions{margin-top:.5rem;display:flex;justify-content:flex-end;gap:.5rem}
+.btn{text-decoration:none;padding:.5rem 1rem;border-radius:999px;font-weight:600;border:0;cursor:pointer;display:inline-block}
+.primary-btn,.action-btn{background-color:var(--primary);color:var(--white)}
+.empty-cart,.no-orders{text-align:center;margin-top:2rem;color:var(--text-muted)}
+/* payment (Stripe-style checkout page) */
+.pay{max-width:480px;margin:1rem auto}
+.pay form{box-shadow:0 0 0 .5px rgba(50,50,93,.1),0 2px 5px rgba(50,50,93,.1),0 1px 1.5px rgba(0,0,0,.07);border-radius:7px;padding:32px;background:#fff}
+.pay input,.pay .card{border-radius:6px;margin-bottom:6px;padding:12px;border:1px solid rgba(50,50,93,.1);height:44px;font-size:16px;width:100%;background:#fff;display:flex;gap:10px;align-items:center;color:#32325d}
+.pay button{background:#5469d4;color:#fff;border-radius:4px;border:0;padding:12px 16px;font-size:16px;font-weight:600;cursor:pointer;display:block;width:100%}
+/* orders */
+.orders-container{max-width:640px;margin:1rem auto}
+.page-title{text-align:center;margin-bottom:25px;color:#2c326a}
+.order-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:1.2rem 1.4rem;margin-bottom:1rem;box-shadow:0 4px 12px rgba(0,0,0,.06);text-decoration:none;color:inherit;display:block}
+.order-card p{margin:.3rem 0;font-size:.95rem;color:#2c326a}
+.order-id{font-weight:bold;font-size:1.1rem}
+.status-badge{display:inline-block;margin-top:.3rem;padding:.25rem .6rem;border-radius:999px;font-size:.8rem;font-weight:600}
+.status-P{background:#fef3c7;color:#b45309}.status-R{background:#d1fae5;color:#065f46}.status-PU{background:#dbeafe;color:#1e40af}.status-D{background:#e5e7eb;color:#374151}
+.ready-btn{margin-top:.6rem;background:var(--primary);color:#fff;border:0;border-radius:999px;padding:.45rem 1rem;font-weight:600;cursor:pointer}
+.order-page{max-width:700px;margin:1rem auto;background:#fff;border-radius:1rem;padding:1.5rem;border:1px solid var(--border-soft)}
+.order-page h2{color:var(--primary);margin-top:0}
+.buttons-row{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+.track{border-radius:12px;overflow:hidden;border:1px solid var(--border-soft);background:#e8eef7}
+.track svg{display:block;width:100%;height:auto}
+.track p{margin:0;padding:.5rem .8rem;font-size:.85rem;color:var(--text-muted);background:#fff}
+@media(max-height:460px){.nav-wrapper{flex-direction:row !important;align-items:center !important;padding:.3rem .7rem !important;gap:.3rem}.brand-logo{font-size:1.15rem !important}.nav-wrapper>ul.right{flex-wrap:nowrap !important;gap:0 !important;overflow-x:auto}.nav-wrapper>ul.right a,.nav-wrapper button{font-size:.75rem !important;padding:.25rem .5rem !important;white-space:nowrap}.page-footer{display:none}main.container{padding:.8rem}}
+</style>
+</head>
+<body>
+<header class="navbar-fixed"><nav><div class="nav-wrapper" id="navw"></div></nav></header>
+<main class="container" id="main"></main>
+<footer class="page-footer"><div class="right">All Rights Reserved, &copy; 2025 Jo3aan &nbsp;</div></footer>
+<script>
+{
+const ROLE=window.name||'customer';
+const ME={customer:'Zahra',owner:'Fatima',driver:'Rabab'}[ROLE]||'Zahra';
+const art=(bg,shape)=>'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200"><rect width="300" height="200" fill="${bg}"/>${shape}</svg>`);
+const plate=(food,side)=>`<ellipse cx="150" cy="110" rx="95" ry="70" fill="#fff"/><ellipse cx="150" cy="110" rx="70" ry="50" fill="${food}"/>${side}`;
+const IMG={
+ r1:art('#2c326a','<rect x="70" y="70" width="160" height="100" fill="#fbbf24"/><path d="M55 70h190l-18-32H73z" fill="#f59e0b"/><rect x="130" y="110" width="40" height="60" fill="#2c326a"/><text x="150" y="100" font-size="18" text-anchor="middle" fill="#2c326a" font-family="sans-serif" font-weight="700">KITCHEN</text>'),
+ r2:art('#1f244f','<rect x="70" y="70" width="160" height="100" fill="#f87171"/><path d="M55 70h190l-18-32H73z" fill="#dc2626"/><rect x="130" y="110" width="40" height="60" fill="#1f244f"/><text x="150" y="100" font-size="18" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="700">PASTA</text>'),
+ machboos:art('#fde68a',plate('#f59e0b','<circle cx="125" cy="100" r="16" fill="#92400e"/><circle cx="170" cy="115" r="14" fill="#92400e"/>')),
+ balaleet:art('#fef3c7',plate('#fcd34d','<ellipse cx="150" cy="95" rx="45" ry="18" fill="#fde68a"/>')),
+ kebab:art('#fee2e2',plate('#b45309','<rect x="100" y="104" width="100" height="10" rx="5" fill="#7c2d12"/><circle cx="125" cy="100" r="9" fill="#dc2626"/>')),
+ pasta:art('#fef9c3',plate('#fb923c','<path d="M100 110 q25 -30 50 0 t50 0" stroke="#fde68a" stroke-width="8" fill="none"/>')),
+ pizza:art('#ffe4e6','<circle cx="150" cy="100" r="80" fill="#f59e0b"/><circle cx="150" cy="100" r="66" fill="#dc2626"/><circle cx="125" cy="80" r="9" fill="#fef3c7"/><circle cx="175" cy="115" r="9" fill="#fef3c7"/><circle cx="140" cy="125" r="7" fill="#166534"/>')
+};
+const seed=()=>({
+ restaurants:[
+  {id:'r1',name:'Bait Al Machboos',city:'Manama',owner:'Fatima',description:'Home-style Bahraini dishes made fresh every day.',categories:['Bahraini','Rice dishes'],close:'11:00 PM',img:'r1'},
+  {id:'r2',name:'Pasta Express',city:'Muharraq',owner:'Hawra',description:'Fresh pasta and stone-baked pizza.',categories:['Italian','Pizza'],close:'12:00 AM',img:'r2'}
+ ],
+ items:[
+  {id:'m1',rid:'r1',name:'Chicken Machboos',description:'Spiced rice with slow-cooked chicken.',price:2.8,img:'machboos'},
+  {id:'m2',rid:'r1',name:'Balaleet',description:'Sweet vermicelli with saffron and omelette.',price:1.5,img:'balaleet'},
+  {id:'m3',rid:'r1',name:'Kebab Plate',description:'Grilled kebab with bread and salad.',price:3.2,img:'kebab'},
+  {id:'m4',rid:'r2',name:'Penne Arrabbiata',description:'Penne in a spicy tomato sauce.',price:3,img:'pasta'},
+  {id:'m5',rid:'r2',name:'Mixed Pizza',description:'Chicken, peppers and jalapeño.',price:4.5,img:'pizza'}
+ ],
+ cart:[],
+ orders:[{id:41,rid:'r1',customer:'Zahra',items:[{name:'Balaleet',qty:2,price:1.5,comment:''}],total:3,status:'D',driver:'Rabab'}],
+ n:42,k:6
+});
+let S=seed();
+const commit=()=>{render();if(window.parent!==window)window.parent.postMessage({type:'demo-state',state:S},'*');};
+window.addEventListener('message',e=>{if(e.data&&e.data.type==='demo-state'){S=e.data.state;render();}if(e.data&&e.data.type==='demo-reset'){S=seed();location.hash='';render();}});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bd=n=>(+n).toFixed(3);
+const label={P:'Pending',R:'Ready',PU:'Picked up',D:'Delivered'};
+const R=id=>S.restaurants.find(r=>r.id===id);
+const myRest=()=>S.restaurants.find(r=>r.owner===ME);
+const nav=()=>{
+ let l='';
+ if(ROLE==='customer'){const c=S.cart.reduce((a,b)=>a+b.qty,0);l=`<li><a href="#restaurants">Profile</a></li><li><a href="#cart">Cart${c?` (${c})`:''}</a></li><li><a href="#orders">Orders</a></li><li><a href="#restaurants">Restaurants</a></li>`;}
+ else if(ROLE==='owner')l=`<li><a href="#orders">Profile</a></li><li><a href="#orders">Orders</a></li><li><a href="#restaurants">Restaurants</a></li>`;
+ else l=`<li><a href="#orders">Profile</a></li><li><a href="#orders">Orders</a></li>`;
+ return `<ul class="logo"><a href="#" class="left brand-logo">Jo3aan</a></ul><ul class="right">${l}<li><form><button type="button">Logout</button></form></li></ul>`;
+};
+const track=o=>{
+ const pos={P:0,R:0,PU:.55,D:1}[o.status];
+ const x=60+pos*300,y=150-pos*90;
+ return `<div class="track"><svg viewBox="0 0 420 200"><rect width="420" height="200" fill="#e8eef7"/><path d="M0 60H420M0 140H420M120 0V200M290 0V200" stroke="#fff" stroke-width="14"/><path d="M60 150 C140 150 220 70 360 60" stroke="#2c326a" stroke-width="4" stroke-dasharray="8 8" fill="none"/><circle cx="60" cy="150" r="12" fill="#2c326a"/><text x="60" y="182" font-size="13" text-anchor="middle" fill="#1f244f">Restaurant</text><path d="M360 34a14 14 0 0 1 14 14c0 11-14 24-14 24s-14-13-14-24a14 14 0 0 1 14-14z" fill="#dc2626"/><text x="360" y="92" font-size="13" text-anchor="middle" fill="#1f244f">Customer</text>${o.status==='P'?'':`<g transform="translate(${x-18},${y-30})"><rect width="36" height="22" rx="6" fill="#fbbf24"/><circle cx="8" cy="24" r="6" fill="#111"/><circle cx="28" cy="24" r="6" fill="#111"/></g>`}</svg><p>${o.status==='P'?'Waiting for the restaurant to prepare the order.':o.status==='R'?'Ready at the restaurant, waiting for a driver.':o.status==='PU'?`${esc(o.driver)} is on the way.`:'Delivered.'} Simplified tracking map for this preview.</p></div>`;
+};
+const V={
+ restaurants:()=>`<div class="restaurants-grid">${S.restaurants.map(r=>`<a href="#rest-${r.id}" class="restaurant-card"><img src="${IMG[r.img]}" alt="${esc(r.name)}" class="restaurant-img"><div class="restaurant-info"><h2 class="restaurant-name">${esc(r.name)}</h2><p class="restaurant-city">${esc(r.city)}</p>${ROLE==='customer'?`<p class="restaurant-desc">${esc(r.description)}</p><div class="restaurant-categories"><h4>Categories:</h4><ul>${r.categories.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div><p class="status open">Open — closes at ${r.close}</p>`:''}</div></a>`).join('')}</div>`,
+ rest:id=>{const r=R(id);if(!r)return V.restaurants();const own=ROLE==='owner'&&r.owner===ME;
+  return `<div class="restaurant-page"><div class="restaurant-head"><img src="${IMG[r.img]}" alt="Restaurant Image"><div class="restaurant-info"><h1>${esc(r.name)} · ${esc(r.city)}</h1><h2>${esc(r.description)}</h2><div>${r.categories.map(c=>`<span class="category-pill">${esc(c)}</span>`).join('')}</div><p style="margin-top:1rem">Closes at ${r.close}</p><a class="btn-solid" href="#restaurants">Back</a></div></div>${own?`<div class="add-item-card"><h2>Add New Item</h2><form id="addItem"><label for="iname">Name</label><input id="iname" name="name" required value="Harees"><label for="idesc">Description</label><input id="idesc" name="description" value="Slow-cooked wheat and meat."><label for="iprice">Price</label><input id="iprice" name="price" type="number" step="0.001" min="0.1" required value="2.000"><br><br><input type="submit" value="Save Item" class="btn-solid"></form></div>`:''}<div class="items-section"><h2 style="color:var(--primary);margin-bottom:.5rem">Menu</h2><div class="items-grid">${S.items.filter(i=>i.rid===id).map(i=>`<div class="item-card"><img src="${IMG[i.img]||IMG.machboos}" alt="Item Image"><h3>${esc(i.name)}</h3><p>${esc(i.description)}</p><p><strong>${bd(i.price)} BD</strong></p>${ROLE==='customer'?`<form data-add="${i.id}"><label>Quantity <input type="number" name="qty" min="1" value="1"></label><label>Comment <input type="text" name="comment" placeholder="e.g. no onions"></label><button class="add-cart-btn" type="submit">Add to Cart</button></form>`:''}</div>`).join('')}</div></div></div>`},
+ cart:()=>{const c=S.cart;if(!c.length)return `<div class="cart-page"><h2>CART</h2><p class="empty-cart">No items in the cart</p></div>`;const r=R(c[0].rid);const total=c.reduce((a,b)=>a+b.qty*b.price,0);
+  return `<div class="cart-page"><h2>CART</h2><div class="restaurant-section"><h3>${esc(r.name)}</h3>${c.map((x,i)=>`<div class="cart-item"><img src="${IMG[x.img]||IMG.machboos}" alt="${esc(x.name)}" class="item-img"><div class="item-details"><h4>${esc(x.name)}</h4><p>Price: BHD ${bd(x.price)}</p>${x.comment?`<p>Comment: ${esc(x.comment)}</p>`:''}<div class="quantity-controls">${x.qty===1?`<button class="qty-btn" data-rm="${i}" aria-label="Remove">🗑️</button>`:`<button class="qty-btn" data-dec="${i}">-</button>`}<span class="quantity">${x.qty}</span><button class="qty-btn" data-inc="${i}">+</button></div></div></div>`).join('')}<div class="cart-summary"><p>Subtotal: BHD ${bd(total)}</p><div class="cart-actions"><a href="#pay" class="btn primary-btn">Checkout</a></div></div></div></div>`},
+ pay:()=>{const total=S.cart.reduce((a,b)=>a+b.qty*b.price,0);if(!S.cart.length)return V.cart();
+  return `<section class="pay"><div class="description"><h3>Order #${S.n}</h3><h5>BHD ${bd(total)}</h5></div><hr><h2>Checkout using custom payment flow</h2><form id="payForm"><input type="text" placeholder="Email address" value="zahra@example.com" aria-label="Email address"><div class="card">💳 <span>4242 4242 4242 4242</span><span style="margin-left:auto">12/28 · 123</span></div><button type="submit">Pay</button><br><a href="#cart">Back</a><p style="font-size:13px;color:#697386">Test card only. No real payment in this preview.</p></form></section>`},
+ orders:()=>{
+  if(ROLE==='customer'){const l=S.orders.filter(o=>o.customer===ME).slice().reverse();return `<div class="orders-container"><h2 class="page-title">My Orders</h2>${l.map(o=>`<a href="#order-${o.id}" class="order-card"><p class="order-id">Order #${o.id}</p><p><strong>Restaurant:</strong> ${esc(R(o.rid).name)}</p><p><strong>Status:</strong></p><span class="status-badge status-${o.status}">${label[o.status]}</span></a>`).join('')||'<p class="no-orders">You have no orders yet</p>'}</div>`;}
+  if(ROLE==='owner'){const r=myRest();const l=S.orders.filter(o=>o.rid===r.id).slice().reverse();return `<div class="orders-container"><h2 class="page-title">Restaurant Orders</h2>${l.map(o=>`<div class="order-card"><a href="#order-${o.id}" style="text-decoration:none;color:inherit"><p class="order-id">Order #${o.id}</p><p>Customer: ${esc(o.customer)}</p><p>Status:</p><span class="status-badge status-${o.status}">${label[o.status]}</span></a>${o.status==='P'?`<br><button type="button" class="ready-btn" data-status="${o.id}">Mark as Ready</button>`:''}</div>`).join('')||'<p class="no-orders">No orders yet for your restaurant.</p>'}</div>`;}
+  const l=S.orders.filter(o=>o.status==='R'||(o.driver===ME&&(o.status==='PU'||o.status==='D'))).slice().reverse();
+  return `<div class="orders-container"><h2 class="page-title">Orders List</h2>${l.map(o=>`<a href="#order-${o.id}" class="order-card"><p class="order-id">#${o.id} · ${esc(R(o.rid).name)}</p><span class="status-badge status-${o.status}">${label[o.status]}</span></a>`).join('')||'<p class="no-orders">No orders ready for pickup right now.</p>'}</div>`;},
+ order:id=>{const o=S.orders.find(x=>String(x.id)===id);if(!o)return V.orders();
+  const act=ROLE==='owner'&&o.status==='P'?'Ready':ROLE==='driver'&&o.status==='R'?'Picked up':ROLE==='driver'&&o.status==='PU'?'Delivered':'';
+  return `<div class="order-page"><h2>Order #${o.id}</h2><p><span class="status-badge status-${o.status}">${label[o.status]}</span></p><h3>Items:</h3><ul>${o.items.map(i=>`<li><div>${esc(i.name)}<br>Qty: ${i.qty}<br>Price: ${bd(i.price)} BD<br>${i.comment?`Comment: ${esc(i.comment)}<br>`:''}</div></li>`).join('')}</ul><p>Total: ${bd(o.total)} BD</p><div class="buttons-row"><a href="#orders" class="btn primary-btn">Back</a>${act?`<button type="button" class="btn action-btn" data-status="${o.id}">${act}</button>`:''}</div>${track(o)}</div>`}
+};
+let last='';
+const render=()=>{
+ const h=location.hash.slice(1);let v;
+ if(h.startsWith('rest-'))v=V.rest(h.slice(5));
+ else if(h.startsWith('order-'))v=V.order(h.slice(6));
+ else if(V[h])v=V[h]();
+ else v=ROLE==='customer'?V.restaurants():ROLE==='owner'?V.rest(myRest().id):V.orders();
+ document.getElementById('navw').innerHTML=nav();
+ document.getElementById('main').innerHTML=v;
+ if(h!==last){window.scrollTo(0,0);last=h;}
+};
+const main=document.getElementById('main');
+main.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);
+ if(e.target.dataset.add){const it=S.items.find(i=>i.id===e.target.dataset.add);if(S.cart.length&&S.cart[0].rid!==it.rid)S.cart=[];const q=Math.max(1,parseInt(f.get('qty'),10)||1);const ex=S.cart.find(c=>c.id===it.id&&c.comment===f.get('comment'));ex?ex.qty+=q:S.cart.push({id:it.id,rid:it.rid,name:it.name,price:it.price,img:it.img,qty:q,comment:f.get('comment')});location.hash='cart';commit();}
+ if(e.target.id==='payForm'){const total=S.cart.reduce((a,b)=>a+b.qty*b.price,0);const o={id:S.n++,rid:S.cart[0].rid,customer:ME,items:S.cart.map(c=>({name:c.name,qty:c.qty,price:c.price,comment:c.comment})),total:+total.toFixed(3),status:'P',driver:null};S.orders.push(o);S.cart=[];location.hash='order-'+o.id;commit();}
+ if(e.target.id==='addItem'){const pics=['machboos','balaleet','kebab'];S.items.push({id:'m'+S.k++,rid:myRest().id,name:f.get('name'),description:f.get('description'),price:+f.get('price'),img:pics[S.k%3]});commit();}
+});
+main.addEventListener('click',e=>{
+ const t=e.target.closest('[data-inc],[data-dec],[data-rm],[data-status]');if(!t)return;e.preventDefault();const d=t.dataset;
+ if(d.inc){S.cart[+d.inc].qty++;commit();}
+ if(d.dec){S.cart[+d.dec].qty--;commit();}
+ if(d.rm){S.cart.splice(+d.rm,1);commit();}
+ if(d.status){const o=S.orders.find(x=>String(x.id)===d.status);if(!o)return;
+  if(ROLE==='owner'&&o.status==='P')o.status='R';
+  else if(ROLE==='driver'&&o.status==='R'){o.status='PU';o.driver=ME;}
+  else if(ROLE==='driver'&&o.status==='PU')o.status='D';
+  commit();}
+});
+window.addEventListener('hashchange',render);
+render();
+}
+</script>
+</body>
+</html>

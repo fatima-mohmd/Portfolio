@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CrazyCoasters</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="bootstrap.min.css">
+<link rel="stylesheet" href="App.css">
+<style>
+.main-navbar a{text-decoration:none}
+.text-gradient a{color:inherit;-webkit-text-fill-color:transparent;background:inherit;-webkit-background-clip:text;background-clip:text}
+.nav-link-custom.active{color:#ffd700}
+.detailed-card{max-width:100%}
+.new-container h1{color:#fff}
+body{padding-bottom:64px}
+@media(max-width:600px){.demo-bar{left:8px;right:8px;border-radius:12px;font-size:12px}.navbar .container{flex-wrap:wrap;gap:4px}.navbar-nav{gap:16px !important}.new-container{margin:24px 12px}.review-form-container{width:92%}.rating-group{flex-wrap:wrap}}
+.demo-bar{position:fixed;left:12px;bottom:12px;z-index:1050;background:#111;color:#fff;font-size:13px;padding:8px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.demo-bar a{color:#ffd700;margin-left:8px}
+</style>
+</head>
+<body>
+<header>
+  <nav class="navbar navbar-expand-lg main-navbar shadow-sm py-2 sticky-top" data-bs-theme="dark">
+    <div class="container justify-content-between">
+      <span class="navbar-brand fw-bold fs-4 text-gradient"><a href="#">🎢 CrazyCoasters</a></span>
+      <div class="navbar-nav flex-row gap-4">
+        <a href="#" class="nav-link-custom" data-nav="home">Home</a>
+        <a href="#new" class="nav-link-custom" data-nav="new">Add Roller Coaster</a>
+      </div>
+    </div>
+  </nav>
+</header>
+<main id="main"></main>
+<div class="demo-bar"><a href="../../index.html" style="margin:0 8px 0 0">← Portfolio</a>Frontend preview · sample data, no server <a href="#" id="reset">Restart</a></div>
+<script>
+{
+const pic=(sky1,sky2,track,car,seed)=>{
+  let s=seed;const r=()=>(s=s*16807%2147483647)/2147483647;
+  const hills=[0,1,2,3].map(i=>{const x=i*160-20+r()*40,h=120+r()*110;return `<path d="M${x} 300 Q${x+80} ${300-h} ${x+160} 300Z" fill="#0b2a1a" opacity="${.5+i*.12}"/>`}).join('');
+  const posts=Array.from({length:14},(_,i)=>`<line x1="${i*44+10}" y1="300" x2="${i*44+10}" y2="${180+Math.sin(i*.9+seed)*70}" stroke="${track}" stroke-width="3" opacity=".6"/>`).join('');
+  const path=`M-10 250 C70 250 90 70 160 70 S240 220 300 200 S380 40 440 60 S540 200 620 180`;
+  return 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky1}"/><stop offset="1" stop-color="${sky2}"/></linearGradient></defs><rect width="600" height="300" fill="url(#k)"/><circle cx="${420+r()*120}" cy="${50+r()*40}" r="26" fill="#fff6c8" opacity=".9"/>${hills}${posts}<path d="${path}" fill="none" stroke="${track}" stroke-width="7"/><g transform="translate(140,52) rotate(-12)"><rect width="56" height="22" rx="6" fill="${car}"/><circle cx="12" cy="24" r="6" fill="#222"/><circle cx="44" cy="24" r="6" fill="#222"/></g></svg>`);
+};
+let coasters=[
+ {_id:'1',name:'Thunder Falcon',details:'A launched steel coaster that hits 120 km/h in under three seconds, then dives through a 50-metre vertical drop.',price:25,img:pic('#ff8a3d','#ffd27a','#d7263d','#1b1f2a',3),reviews:[{comment:'My heart is still racing!',rating:5},{comment:'Long queue but worth it.',rating:4}]},
+ {_id:'2',name:'Midnight Serpent',details:'An indoor-outdoor ride that twists through dark tunnels with music and lights synced to every turn.',price:18,img:pic('#0b1d4d','#4b3c8f','#8fd3ff','#ffd700',7),reviews:[{comment:'The tunnel section is amazing.',rating:5}]},
+ {_id:'3',name:'Desert Storm',details:'A classic wooden coaster with airtime hills and a view over the whole park from the top lift.',price:15,img:pic('#f7c873','#f19a54','#6b3e1f','#0066cc',11),reviews:[]},
+ {_id:'4',name:'Ocean Loop',details:'A family-friendly coaster with one gentle loop and splash zones near the finish. Great first ride.',price:10,img:pic('#5fc6ff','#bfe9ff','#004080','#ff416c',19),reviews:[{comment:'Perfect for kids.',rating:4}]}
+];
+let nextId=5;
+const main=document.getElementById('main');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeImg=u=>/^data:image\//.test(u)?u:pic('#334','#667','#ffc107','#ff416c',nextId*13);
+const home=()=>`<div class="container-fluid py-5 home-container"><div class="row g-4 justify-content-center">${coasters.map(c=>`<div class="col-12 col-sm-6 col-md-5 col-lg-4 col-xl-3"><a href="#coaster-${c._id}" class="text-decoration-none"><div class="card home-card shadow-lg border-0"><div class="card-img-wrapper"><img src="${c.img}" alt="${esc(c.name)}" class="card-img home-card-img"><div class="card-overlay"><h4 class="fw-bold text-light mb-1">${esc(c.name)}</h4><p class="text-white-50 mb-2">${esc(c.details.slice(0,70))}...</p><span class="price-tag">$${esc(c.price)}</span></div></div></div></a></div>`).join('')}</div></div>`;
+const newer=()=>`<div class="new-container"><h1>Add A New Roller Coaster</h1><form id="newForm" class="new-form"><input type="text" name="name" placeholder="Name" required><input type="text" name="details" placeholder="Details" required><input type="number" name="price" placeholder="Price" required><input type="text" name="img" placeholder="Add a photo link"><button type="submit">Submit</button></form></div>`;
+const details=c=>`<div class="container py-5"><div class="card detailed-card shadow-lg border-0 mx-auto"><img src="${c.img}" class="card-img-top detailed-img" alt=""><div class="card-body text-center"><div class="card-title display-6 fw-bold mb-3 text-light">${esc(c.name)}</div><p class="card-text text-white-50 mb-3">${esc(c.details)}</p><p class="card-text fs-5 text-warning mb-4">Price: <strong>$${esc(c.price)}</strong> per person</p><button id="del" class="btn btn-danger px-4 py-2 fw-semibold shadow-sm">Delete Roller Coaster</button></div>
+<div class="review-form-container mt-4 mb-4 p-3 rounded-4 shadow-sm"><h4 class="text-light mb-3">Leave a Review</h4><form id="revForm"><div class="mb-3"><input type="text" name="comment" placeholder="Share your thoughts..." class="form-control review-input" required></div><div class="mb-3 text-light"><label class="form-label fw-semibold">Rate the roller coaster</label><div class="rating-group d-flex justify-content-center gap-3 mt-1">${[1,2,3,4,5].map(n=>`<div class="form-check form-check-inline rating-radio"><input class="form-check-input" type="radio" name="rating" id="r${n}" value="${n}" ${n===1?'checked':''}><label class="form-check-label" for="r${n}">${n}</label></div>`).join('')}</div></div><button type="submit" class="btn btn-warning fw-semibold px-4 py-2 review-btn">Submit Review</button></form></div>
+${c.reviews.length?`<div class="reviews-container border-top mt-4 pt-3"><h3 class="text-light mb-3">Visitor Reviews</h3>${c.reviews.map(x=>`<div class="review-box mb-3"><h5 class="text-white mb-1">"${esc(x.comment)}"</h5><p class="text-warning mb-0">⭐ ${esc(x.rating)}/5</p></div>`).join('')}</div>`:''}</div></div>`;
+let current=null;
+const render=()=>{
+  const h=location.hash.slice(1);current=null;
+  if(h==='new')main.innerHTML=newer();
+  else if(h.startsWith('coaster-')){current=coasters.find(c=>c._id===h.slice(8));main.innerHTML=current?details(current):home();}
+  else main.innerHTML=home();
+  document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===(h==='new'?'new':'home')));
+  window.scrollTo(0,0);
+};
+main.addEventListener('submit',e=>{
+  e.preventDefault();const f=new FormData(e.target);
+  if(e.target.id==='newForm'){coasters.push({_id:String(nextId),name:f.get('name'),details:f.get('details'),price:parseInt(f.get('price'),10),img:safeImg(f.get('img')),reviews:[]});nextId++;location.hash='';}
+  if(e.target.id==='revForm'&&current){current.reviews.push({comment:f.get('comment'),rating:f.get('rating')});render();}
+});
+main.addEventListener('click',e=>{if(e.target.id==='del'&&current){coasters=coasters.filter(c=>c!==current);location.hash='';}});
+document.getElementById('reset').addEventListener('click',e=>{e.preventDefault();location.hash='';location.reload();});
+window.addEventListener('hashchange',render);
+render();
+}
+</script>
+</body>
+</html>

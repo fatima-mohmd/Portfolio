@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Near Buy</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="App.css">
+<style>
+body{font-family:Arial,sans-serif;background:#eef0fb}
+main{padding:16px}
+a{color:inherit}
+.orders-container{max-width:800px;margin:0 auto;padding:20px;font-family:Poppins,sans-serif}
+.status-pill{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:600;font-size:.9rem}
+.s-pending{background:#fff3cd;color:#8a6d00}.s-received{background:#dbe7ff;color:#1d3fa8}.s-ready{background:#d1fae5;color:#065f46}
+.empty{color:#666;text-align:center;padding:20px}
+.item-details-container img,.store-image,.item-image,.store-picture{object-fit:cover}
+@media(max-height:460px){.nav-header{padding:6px 10px !important}.nav-user-options{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.nav-welcome{margin:0;font-size:14px}.nav-link{padding:3px 8px !important;font-size:12px}main{padding:8px}}
+</style>
+</head>
+<body>
+<div id="nav"></div>
+<main id="main"></main>
+<script>
+{
+const ROLE=window.name||'customer';
+const ME=ROLE==='business'?{username:'Fatima',role:'business',storeId:'s1'}:{username:'Zahra',role:'customer'};
+const art=(bg,fg,shape)=>'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220"><rect width="300" height="220" fill="${bg}"/><g fill="${fg}">${shape}</g></svg>`);
+const IMG={
+ bakery:art('#ffe8cc','#c2410c','<rect x="60" y="80" width="180" height="110" rx="6"/><path d="M45 80h210l-20-40H65z" fill="#7c2d12"/><rect x="128" y="120" width="44" height="70" fill="#ffe8cc"/><rect x="78" y="100" width="36" height="30" fill="#ffe8cc"/><rect x="186" y="100" width="36" height="30" fill="#ffe8cc"/>'),
+ gadgets:art('#dbeafe','#1e3a8a','<rect x="60" y="80" width="180" height="110" rx="6"/><path d="M45 80h210l-20-40H65z" fill="#2563eb"/><rect x="128" y="120" width="44" height="70" fill="#dbeafe"/><rect x="78" y="100" width="36" height="30" fill="#dbeafe"/><rect x="186" y="100" width="36" height="30" fill="#dbeafe"/>'),
+ books:art('#dcfce7','#166534','<rect x="60" y="80" width="180" height="110" rx="6"/><path d="M45 80h210l-20-40H65z" fill="#15803d"/><rect x="128" y="120" width="44" height="70" fill="#dcfce7"/><rect x="78" y="100" width="36" height="30" fill="#dcfce7"/><rect x="186" y="100" width="36" height="30" fill="#dcfce7"/>'),
+ cake:art('#fff7ed','#92400e','<rect x="80" y="100" width="140" height="70" rx="10"/><rect x="80" y="100" width="140" height="18" rx="9" fill="#fbbf24"/><ellipse cx="150" cy="178" rx="96" ry="10" fill="#e5e7eb"/><circle cx="120" cy="92" r="7" fill="#7c2d12"/><circle cx="150" cy="88" r="7" fill="#7c2d12"/><circle cx="180" cy="92" r="7" fill="#7c2d12"/>'),
+ croissant:art('#fff7ed','#d97706','<path d="M60 150 Q150 40 240 150 Q200 130 150 135 Q100 130 60 150Z"/><path d="M110 112 L120 140 M150 96 L150 136 M190 112 L180 140" stroke="#92400e" stroke-width="5"/>'),
+ sambousa:art('#fff7ed','#ca8a04','<path d="M70 160 L130 70 L190 160Z"/><path d="M130 160 L190 70 L250 160Z" fill="#eab308"/>'),
+ phone:art('#eff6ff','#1e293b','<rect x="115" y="35" width="70" height="150" rx="12"/><rect x="123" y="50" width="54" height="110" rx="4" fill="#60a5fa"/>'),
+ charger:art('#eff6ff','#1e293b','<rect x="110" y="70" width="80" height="90" rx="14"/><rect x="128" y="40" width="10" height="30"/><rect x="162" y="40" width="10" height="30"/><path d="M150 90 L138 120 H154 L146 145 L168 110 H152 L160 90Z" fill="#facc15"/>'),
+ book:art('#f0fdf4','#166534','<rect x="90" y="40" width="120" height="150" rx="6"/><rect x="104" y="40" width="10" height="150" fill="#14532d"/><rect x="128" y="70" width="64" height="10" fill="#dcfce7"/><rect x="128" y="90" width="44" height="8" fill="#dcfce7"/>'),
+ basket:art('#f9f9ff','#6366f1','<path d="M70 100h160l-18 80H88z"/><path d="M100 100 L130 50 M200 100 L170 50" stroke="#6366f1" stroke-width="8" fill="none"/>')
+};
+const seed=()=>({
+ stores:[
+  {_id:'s1',name:"Fatima's Bakery",description:'Fresh bread, cakes and Bahraini snacks every morning.',city:'manama',category:'bakeries',img:'bakery'},
+  {_id:'s2',name:'Seef Gadgets',description:'Phones, chargers and accessories.',city:'seef',category:'mobile-shops',img:'gadgets'},
+  {_id:'s3',name:'The Book Nook',description:'New and used books, Arabic and English.',city:'isa-town',category:'books-stationery',img:'books'}
+ ],
+ items:[
+  {_id:'i1',storeId:'s1',name:'Date Cake',description:'Soft date cake with toffee sauce.',price:3.5,img:'cake'},
+  {_id:'i2',storeId:'s1',name:'Chocolate Croissant',description:'Buttery croissant filled with chocolate.',price:0.8,img:'croissant'},
+  {_id:'i3',storeId:'s1',name:'Cheese Sambousa (6)',description:'Six crispy cheese sambousas.',price:1.2,img:'sambousa'},
+  {_id:'i4',storeId:'s2',name:'Phone Case',description:'Shock-proof clear case.',price:4,img:'phone'},
+  {_id:'i5',storeId:'s2',name:'Fast Charger',description:'20W USB-C charger.',price:6.5,img:'charger'},
+  {_id:'i6',storeId:'s3',name:'Notebook Set',description:'Three ruled notebooks.',price:2.25,img:'book'}
+ ],
+ orders:[{_id:'o1001',storeId:'s1',storeName:"Fatima's Bakery",customer:'Zahra',items:[{itemName:'Date Cake',quantity:1,itemPrice:3.5}],price:3.5,status:'ready'}],
+ n:1002,k:7
+});
+let S=seed();
+let filter={city:'all',category:'all'};
+let qty={};
+const commit=()=>{render();if(window.parent!==window)window.parent.postMessage({type:'demo-state',state:S},'*');};
+window.addEventListener('message',e=>{if(e.data&&e.data.type==='demo-state'){S=e.data.state;render();}if(e.data&&e.data.type==='demo-reset'){S=seed();location.hash='';render();}});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const img=k=>IMG[k]||IMG.basket;
+const money=n=>(+n).toFixed(3).replace(/0+$/,'').replace(/\.$/,'');
+const cityName=c=>({manama:'Manama',seef:'Seef','isa-town':'Isa Town'}[c]||c);
+const cities=`<option value="all">All</option><optgroup label="Manama & Surroundings"><option value="manama">Manama</option><option value="seef">Seef</option><option value="juffair">Juffair</option></optgroup><optgroup label="Muharraq & Amwaj"><option value="muharraq">Muharraq</option></optgroup><optgroup label="Southern & Central Bahrain"><option value="isa-town">Isa Town</option><option value="hamad-town">Hamad Town</option></optgroup>`;
+const cats=`<option value="all">All</option><optgroup label="Food & Beverages"><option value="bakeries">Bakeries & Desserts</option><option value="cafes">Cafés & Coffee Shops</option></optgroup><optgroup label="Electronics & Fashion"><option value="mobile-shops">Mobile Shops</option><option value="books-stationery">Books & Stationery</option></optgroup>`;
+const nav=()=>`<header class="nav-header"><nav class="nav-container"><div class="nav-user-options"><h3 class="nav-welcome">Welcome ${ME.username}!</h3><div class="nav-links"><a href="#" class="nav-link">Home</a><a href="#" class="nav-link">Profile</a><a href="#orders" class="nav-link">Orders</a></div></div></nav></header>`;
+const itemCard=(it,sid)=>`<a href="#item-${it._id}" class="item-link"><div class="item-card"><h3 class="item-name">${esc(it.name)}</h3><img class="item-image" src="${img(it.img)}" alt="${esc(it.name)}"><h3 class="item-price">${money(it.price)} BHD</h3></div></a>`;
+const V={
+ customerHome:()=>{const list=S.stores.filter(s=>(filter.city==='all'||s.city===filter.city)&&(filter.category==='all'||s.category===filter.category));
+  return `<div class="home-container"><div class="filter-section"><form class="filter-form"><div class="input-wrapper"><label for="category">Category</label><select id="category" name="category" class="category-select">${cats}</select></div><div class="input-wrapper"><label for="city">City</label><select id="city" name="city" class="city-select">${cities}</select></div></form></div><div class="stores-list">${list.map(s=>`<a href="#store-${s._id}" class="store-link"><div class="store-card"><img class="store-image" src="${img(s.img)}" alt="${esc(s.name)}"><h3 class="store-name">${esc(s.name)}</h3></div></a>`).join('')||'<p class="empty">No stores match these filters.</p>'}</div></div>`},
+ store:sid=>`<div class="items-wrapper"><a href="#" class="back-link"><button class="back-button">Back</button></a><div class="items-container">${S.items.filter(i=>i.storeId===sid).map(i=>itemCard(i,sid)).join('')}</div></div>`,
+ businessHome:()=>{const s=S.stores.find(x=>x._id===ME.storeId);
+  return `<div class="business-container"><img class="store-picture" width="300" src="${img(s.img)}" alt=""><h3 class="store-name">${esc(s.name)}</h3><p class="store-description">Description: ${esc(s.description)}</p><p class="store-description">City: ${cityName(s.city)}</p><div class="items-section"><div class="items-wrapper"><div class="items-container">${S.items.filter(i=>i.storeId===s._id).map(i=>itemCard(i,s._id)).join('')}</div><div class="new-item-container"><h2 class="form-title">Add New Item</h2><form class="new-item-form" id="newItem"><label for="name">Item Name</label><input type="text" id="name" name="name" placeholder="Enter item name" required class="form-input" value="Saffron Rusk"><label for="description">Description</label><input type="text" id="description" name="description" placeholder="Enter item description" class="form-input" value="Crunchy rusk with saffron and cardamom."><label for="price">Price (BHD)</label><input type="number" id="price" name="price" placeholder="Enter item price" required min="0.001" step="0.001" class="form-input" value="1.5"><div class="action-buttons"><button class="blue-btn">Add Item</button></div></form></div></div></div></div>`},
+ item:id=>{const it=S.items.find(i=>i._id===id);if(!it)return home();const q=qty[id]||0;
+  return `<div class="item-details-container"><img src="${img(it.img)}" alt=""><h1>${esc(it.name)}</h1><h3>${esc(it.description)}</h3><h3>${money(it.price)}BD</h3>${ME.role==='customer'?`<div class="quantity-section"><div class="quantity-controls"><button class="quantity-btn" data-minus="${id}">-</button><input type="number" min="1" value="${q}" class="quantity-input" data-q="${id}" aria-label="Quantity"><button class="quantity-btn" data-plus="${id}">+</button></div><div class="action-buttons"><button class="blue-btn" data-order="${id}" data-go="details">Go to checkout</button><button class="blue-btn" data-order="${id}" data-go="store">Add other items</button><br></div></div>`:`<div class="action-buttons"><button class="blue-btn" data-del="${id}">Delete</button></div>`}<a href="${ME.role==='customer'?'#store-'+it.storeId:'#'}"><button class="back-btn">Back</button></a></div>`},
+ orderDetails:id=>{const o=S.orders.find(x=>x._id===id);if(!o)return V.orders();
+  return `<div class="order-details-container"><h1>${esc(o.storeName)}</h1><h2>Order Status: <span class="status-pill s-${o.status}">${o.status}</span></h2><h3>Items:</h3>${o.items.map(i=>`<div class="order-card"><ul><li><strong>${esc(i.itemName)}</strong></li><li>Price: ${money(i.itemPrice)} BD</li><li>Quantity: ${i.quantity}</li></ul></div>`).join('')}<h3 class="order-price">Total Price: ${money(o.price)} BD</h3><button data-pay="${o._id}" class="action-btn checkout-btn ${o.status!=='pending'?'disabled-btn':''}" ${o.status!=='pending'?'disabled':''}>Checkout</button><a href="#store-${o.storeId}"><button class="action-btn back-btn">Back</button></a></div>`},
+ orders:()=>{const list=S.orders.filter(o=>ME.role==='customer'?o.customer===ME.username:o.storeId===ME.storeId).slice().reverse();
+  return `<div class="orders-container"><h1>Orders</h1>${list.map(o=>`<div class="order-card"><h3>Order ID: ${o._id}</h3><p>Status: <span class="status-pill s-${o.status}">${o.status}</span>${ME.role==='business'?` · Customer: ${esc(o.customer)}`:''}</p><p class="order-price">Price: ${money(o.price)} BD</p><h4>Items:</h4><ul>${o.items.map(i=>`<li>${esc(i.itemName)} | ${i.quantity} pcs | ${money(i.itemPrice)} BD</li>`).join('')}</ul>${ME.role==='business'?`<button data-ready="${o._id}" class="action-btn checkout-btn ${o.status!=='received'?'disabled-btn':''}" ${o.status!=='received'?'disabled':''}>Order Ready for Pickup</button>`:`<button data-pay="${o._id}" class="action-btn checkout-btn ${o.status!=='pending'?'disabled-btn':''}" ${o.status!=='pending'?'disabled':''}>Checkout</button>`}</div>`).join('')||'<p class="empty">No orders yet.</p>'}</div>`}
+};
+const home=()=>ME.role==='customer'?V.customerHome():V.businessHome();
+let last='';
+const render=()=>{
+ const h=location.hash.slice(1);let v;
+ if(h.startsWith('store-'))v=V.store(h.slice(6));
+ else if(h.startsWith('item-'))v=V.item(h.slice(5));
+ else if(h.startsWith('order-'))v=V.orderDetails(h.slice(6));
+ else if(h==='orders')v=V.orders();
+ else v=home();
+ document.getElementById('nav').innerHTML=nav();
+ document.getElementById('main').innerHTML=v;
+ const c=document.getElementById('city'),k=document.getElementById('category');if(c){c.value=filter.city;k.value=filter.category;}
+ if(h!==last){window.scrollTo(0,0);last=h;}
+};
+const main=document.getElementById('main');
+main.addEventListener('change',e=>{if(e.target.id==='city'||e.target.id==='category'){filter[e.target.name]=e.target.value;render();}if(e.target.dataset.q){qty[e.target.dataset.q]=Math.max(1,Number(e.target.value)||1);render();}});
+main.addEventListener('submit',e=>{if(e.target.id!=='newItem')return;e.preventDefault();const f=new FormData(e.target);const pics=['cake','croissant','sambousa'];S.items.push({_id:'i'+S.k++,storeId:ME.storeId,name:f.get('name'),description:f.get('description'),price:+f.get('price'),img:pics[S.k%3]});commit();});
+main.addEventListener('click',e=>{
+ const t=e.target.closest('[data-plus],[data-minus],[data-order],[data-pay],[data-ready],[data-del]');if(!t)return;e.preventDefault();const d=t.dataset;
+ if(d.plus){qty[d.plus]=(qty[d.plus]||0)+1;render();}
+ if(d.minus){qty[d.minus]=Math.max(0,(qty[d.minus]||0)-1);render();}
+ if(d.order){const q=qty[d.order]||0;if(q<1){const i=main.querySelector('.quantity-input');if(i){i.focus();i.style.outline='3px solid #f59e0b';}return;}const it=S.items.find(i=>i._id===d.order);const s=S.stores.find(x=>x._id===it.storeId);const o={_id:'o'+S.n++,storeId:s._id,storeName:s.name,customer:ME.username,items:[{itemName:it.name,quantity:q,itemPrice:it.price}],price:+(q*it.price).toFixed(3),status:'pending'};S.orders.push(o);qty[d.order]=0;location.hash=d.go==='details'?'order-'+o._id:'store-'+s._id;commit();}
+ if(d.pay){const o=S.orders.find(x=>x._id===d.pay);if(o&&o.status==='pending'){o.status='received';commit();}}
+ if(d.ready){const o=S.orders.find(x=>x._id===d.ready);if(o&&o.status==='received'){o.status='ready';commit();}}
+ if(d.del){S.items=S.items.filter(i=>i._id!==d.del);location.hash='';commit();}
+});
+window.addEventListener('hashchange',render);
+render();
+}
+</script>
+</body>
+</html>
